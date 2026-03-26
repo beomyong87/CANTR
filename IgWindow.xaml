@@ -1,0 +1,72 @@
+﻿<Window x:Class="CANTR.IgWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Interactive Generator (IG)" Height="140" Width="720" WindowStyle="ToolWindow" Topmost="True" ResizeMode="NoResize">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="60"/>
+            <ColumnDefinition Width="70"/>
+            <ColumnDefinition Width="50"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="70"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="35"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Ch" Grid.Column="0" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="ID(Hex)" Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="DLC" Grid.Column="2" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="B0" Grid.Column="3" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B1" Grid.Column="4" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B2" Grid.Column="5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B3" Grid.Column="6" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B4" Grid.Column="7" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B5" Grid.Column="8" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B6" Grid.Column="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="B7" Grid.Column="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+        <TextBlock Text="Cycle" Grid.Column="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+        <ComboBox x:Name="CmbChannel" Grid.Row="1" Grid.Column="0" Margin="2" SelectedIndex="0">
+            <ComboBoxItem Content="CH1"/>
+            <ComboBoxItem Content="CH2"/>
+            <ComboBoxItem Content="CH3"/>
+        </ComboBox>
+
+        <TextBox x:Name="TxtId" Grid.Row="1" Grid.Column="1" Margin="2" Text="100" MaxLength="4" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+
+        <ComboBox x:Name="CmbDlc" Grid.Row="1" Grid.Column="2" Margin="2" SelectedIndex="8" SelectionChanged="CmbDlc_SelectionChanged">
+            <ComboBoxItem Content="0"/>
+            <ComboBoxItem Content="1"/>
+            <ComboBoxItem Content="2"/>
+            <ComboBoxItem Content="3"/>
+            <ComboBoxItem Content="4"/>
+            <ComboBoxItem Content="5"/>
+            <ComboBoxItem Content="6"/>
+            <ComboBoxItem Content="7"/>
+            <ComboBoxItem Content="8"/>
+        </ComboBox>
+
+        <TextBox x:Name="TxtB0" Grid.Row="1" Grid.Column="3" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB1" Grid.Row="1" Grid.Column="4" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB2" Grid.Row="1" Grid.Column="5" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB3" Grid.Row="1" Grid.Column="6" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB4" Grid.Row="1" Grid.Column="7" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB5" Grid.Row="1" Grid.Column="8" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB6" Grid.Row="1" Grid.Column="9" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+        <TextBox x:Name="TxtB7" Grid.Row="1" Grid.Column="10" Margin="2" Text="00" MaxLength="2" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+
+        <TextBox x:Name="TxtCycle" Grid.Row="1" Grid.Column="11" Margin="2" Text="100" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+
+        <ToggleButton x:Name="BtnSend" Grid.Row="1" Grid.Column="12" Margin="5,2" Content="▶ 시작" FontWeight="Bold" Click="BtnSend_Click" Background="#FF90EE90"/>
+    </Grid>
+</Window>
