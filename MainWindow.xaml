@@ -1,0 +1,43 @@
+﻿<Window x:Class="CANTR.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lightweight CANalyzer" Height="600" Width="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Background="#F0F0F0">
+            <Button Content="📁 DBC 파일 로드" Width="120" Margin="10" FontWeight="Bold"/>
+            <Button x:Name="BtnStartChannel" Content="▶ 채널 시작" Width="100" Margin="5,10" Background="#FF90EE90" Click="BtnStartChannel_Click"/>
+            <Button x:Name="BtnStopChannel" Content="⏹ 채널 중지" Width="100" Margin="5,10" Background="#FFFFB6C1" Click="BtnStopChannel_Click"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TreeView x:Name="DbcTreeView" Grid.Column="0" Margin="5" MouseDoubleClick="DbcTreeView_MouseDoubleClick">
+                <TreeViewItem Header="EngineData (0x100)" IsExpanded="True" FontWeight="Bold"/>
+            </TreeView>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="LightGray"/>
+
+            <DataGrid x:Name="TraceDataGrid" Grid.Column="2" Margin="5" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="None" FontFamily="Consolas">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Time" Binding="{Binding Timestamp}" Width="100"/>
+                    <DataGridTextColumn Header="Ch" Binding="{Binding Channel}" Width="40"/>
+                    <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="40"/>
+                    <DataGridTextColumn Header="ID" Binding="{Binding IdHex}" Width="80"/>
+                    <DataGridTextColumn Header="Name" Binding="{Binding MessageName}" Width="150"/>
+                    <DataGridTextColumn Header="DLC" Binding="{Binding Dlc}" Width="40"/>
+                    <DataGridTextColumn Header="Data" Binding="{Binding DataString}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</Window>
