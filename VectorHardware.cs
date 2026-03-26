@@ -1,7 +1,5 @@
-﻿using CANTR;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System;
+using System.Collections.Generic; // [수정] List를 사용하기 위해 추가된 네임스페이스
 using System.Threading;
 using System.Threading.Tasks;
 using vxlapi_NET;
@@ -16,7 +14,6 @@ namespace CANTR
         private int _eventHandle = -1;
         private CancellationTokenSource _rxCts;
 
-        // 하드웨어 연결
         public bool InitializeAndOpen(int channelIndex, uint baudrate = 500000)
         {
             if (_xlDriver.XL_OpenDriver() != XLDefine.XL_Status.XL_SUCCESS) return false;
@@ -24,18 +21,20 @@ namespace CANTR
             XLClass.xl_driver_config config = new XLClass.xl_driver_config();
             _xlDriver.XL_GetDriverConfig(ref config);
 
-            _accessMask = (UInt64)1 << config.channel[channelIndex].channelMask;
+            // [수정 1] 시프트(<<) 연산 제거. 최신 API는 이미 Mask 값이 계산되어 있습니다.
+            _accessMask = config.channel[channelIndex].channelMask;
             UInt64 permissionMask = _accessMask;
 
             if (_xlDriver.XL_OpenPort(ref _portHandle, "FastCanTool", _accessMask, ref permissionMask, 256, XLDefine.XL_InterfaceVersion.XL_INTERFACE_VERSION, XLDefine.XL_BusTypes.XL_BUS_TYPE_CAN) != XLDefine.XL_Status.XL_SUCCESS) return false;
 
-            _xlDriver.XL_CanRequestBaudrate(_portHandle, _accessMask, baudrate);
+            // [수정 2] 구버전 RequestBaudrate 대신 최신 함수 SetChannelBitrate 사용
+            _xlDriver.XL_CanSetChannelBitrate(_portHandle, _accessMask, baudrate);
+
             _xlDriver.XL_SetNotification(_portHandle, ref _eventHandle, 1);
 
             return _xlDriver.XL_ActivateChannel(_portHandle, _accessMask, XLDefine.XL_BusTypes.XL_BUS_TYPE_CAN, XLDefine.XL_AC_Flags.XL_ACTIVATE_NONE) == XLDefine.XL_Status.XL_SUCCESS;
         }
 
-        // 수신 대기 (이벤트 구동 방식)
         public void StartReceiving(int channelNum, Action<CanMessage> onMessageReceived)
         {
             _rxCts = new CancellationTokenSource();
@@ -57,17 +56,29 @@ namespace CANTR
         private void ReadHardwareBuffer(int channelNum, Action<CanMessage> onMessageReceived)
         {
             XLDefine.XL_Status status = XLDefine.XL_Status.XL_SUCCESS;
-            XLClass.xl_event xlEvent = new XLClass.xl_event();
-            int eventCount = 1;
 
             while (status != XLDefine.XL_Status.XL_ERR_QUEUE_IS_EMPTY)
             {
-                status = _xlDriver.XL_Receive(_portHandle, ref eventCount, ref xlEvent);
-                if (status == XLDefine.XL_Status.XL_SUCCESS && xlEvent.tag == XLDefine.XL_EventTags.XL_RECEIVE_MSG)
+                int eventCount = 1;
+
+                // [수정 3] 최신 Vector API의 List 요구사항 반영
+                List<XLClass.xl_event> eventList = new List<XLClass.xl_event>();
+
+                // ref 대신 out을 사용하고, 단일 객체 대신 List를 넘김
+                status = _xlDriver.XL_Receive(_portHandle, out eventCount, ref eventList);
+
+                if (status == XLDefine.XL_Status.XL_SUCCESS && eventList != null)
                 {
-                    uint id = xlEvent.tagData.can_Msg.id & 0x1FFFFFFF;
-                    CanMessage msg = new CanMessage(channelNum, "RX", id, "", xlEvent.tagData.can_Msg.dlc, xlEvent.tagData.can_Msg.data);
-                    onMessageReceived?.Invoke(msg);
+                    // 리스트에 담겨온 메시지들을 하나씩 처리
+                    foreach (var xlEvent in eventList)
+                    {
+                        if (xlEvent.tag == XLDefine.XL_EventTags.XL_RECEIVE_MSG)
+                        {
+                            uint id = xlEvent.tagData.can_Msg.id & 0x1FFFFFFF;
+                            CanMessage msg = new CanMessage(channelNum, "RX", id, "", xlEvent.tagData.can_Msg.dlc, xlEvent.tagData.can_Msg.data);
+                            onMessageReceived?.Invoke(msg);
+                        }
+                    }
                 }
             }
         }
